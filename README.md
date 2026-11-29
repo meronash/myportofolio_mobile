@@ -4,6 +4,7 @@
 
 Aplikasi Flutter untuk portofolio pribadi yang terhubung ke backend Django REST Framework. Aplikasi menampilkan proyek dan pendidikan dari API, serta mengirim data baru dengan autentikasi token.
 
+| | |
 |---|---|
 | Nama | Rona Mahira |
 | NPM | 2506657314 |
@@ -89,7 +90,7 @@ Widget Column berperan menyusun field formulir secara vertikal, sedangkan Paddin
 - validate() menjalankan validator ke field-field yang berada dalam Form dan mengembalikan true atau false tergantung inputnya valid atau tidak
 Contoh nilai yang ditolak adalah field nama proyek yang dibiarkan (field tersebut wajib untuk diisi). Pemilihan jenis input atau papan ketik belum cukup untuk menjamin validitas data karena pengaturan tersebut hanya membantu menentukan jenis karakter atau papan ketik yang ditampilkan kepada pengguna dan bukan memeriksa seluruh aturan input. Jadi, pengguna masih dapat memasukkan data yang tidak sesuai dengan ketentuan.
 
-### Assignment 9
+### Tugas 9
 
 1. Pada model Education, nama field di Dart ditulis menggunakan camelCase, misalnya `startedAt`, sedangkan field yang diterima backend Django menggunakan snake_case, yaitu `started_at`. Karena itu, `@JsonSerializable(fieldRename: FieldRename.snake)` membantu mengubah nama field tersebut secara otomatis saat data dibaca atau dikirim. `id` juga tidak ikut dikirim saat membuat data baru karena nilainya dibuat oleh server. Dengan begitu, aplikasi tidak mengirim ID yang tidak seharusnya ditentukan dari formulir.
 2. Future untuk mengambil data disimpan di dalam `initState()` supaya permintaan GET tidak dibuat ulang setiap kali halaman dibangun ulang. Kalau Future dibuat langsung di dalam `build()`, perubahan tampilan dapat membuat aplikasi mengirim permintaan yang sama lagi. `ApiException` digunakan agar aplikasi bisa mengetahui status respons dari server, misalnya 401 saat token tidak lagi berlaku. Kalau error hanya dikembalikan sebagai `null`, aplikasi akan sulit membedakan data kosong dengan permintaan yang gagal.
