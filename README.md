@@ -1,8 +1,9 @@
 # MyPortofolio Mobile
 
-Aplikasi mobile berbasis Flutter untuk portofolio pribadi. Aplikasi ini adalah bentuk mobile dari website portofolio yang dikerjakan pada paruh pertama semester (repositori terpisah).
+[![CI](https://github.com/meronash/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/meronash/myportofolio_mobile/actions/workflows/main.yaml)
 
-| | |
+Aplikasi Flutter untuk portofolio pribadi yang terhubung ke backend Django REST Framework. Aplikasi menampilkan proyek dan pendidikan dari API, serta mengirim data baru dengan autentikasi token.
+
 |---|---|
 | Nama | Rona Mahira |
 | NPM | 2506657314 |
@@ -12,24 +13,26 @@ Aplikasi mobile berbasis Flutter untuk portofolio pribadi. Aplikasi ini adalah b
 
 Aplikasi MyPortofolio Mobile memiliki halaman utama yang menampilkan identitas pengguna dalam tiga kartu informasi, serta menu aksi untuk mengakses fitur portofolio. Aplikasi juga menyediakan formulir untuk menambahkan data proyek dan pendidikan, lengkap dengan input, validasi, serta navigasi antarhalaman melalui Drawer.
 
-Saat ini aplikasi masih bersifat lokal dan belum terhubung dengan backend Django maupun database. Data yang dimasukkan ke formulir belum disimpan secara permanen, melainkan ditampilkan melalui dialog konfirmasi setelah validasi berhasil.
+Data proyek dan pendidikan dibaca dari endpoint DRF. Operasi baca bersifat publik, sedangkan penambahan data memerlukan login dan mengirim token melalui header `Authorization`.
 
 ## Fitur
 
 1. Tiga kartu informasi (`InfoCard`) di bagian atas halaman: NPM, Name, dan Class
-2. Menu aksi (`ItemCard`) dalam kisi 3 kolom: Lihat Proyek, Tambah Proyek, dan Logout
+2. Menu aksi (`ItemCard`) untuk melihat proyek dan pendidikan, menambahkan proyek dan pendidikan, serta login/logout
 3. Warna latar yang berbeda untuk setiap tombol, ditentukan lewat atribut `color` pada model `ItemHomepage`
 4. SnackBar dengan pesan `Kamu telah menekan tombol [Nama Tombol]!` ketika tombol ditekan
 5. Form tambah proyek (ProjectFormPage) untuk memasukkan nama proyek, deskripsi, kategori proyek, teknologi yang digunakan, dan tautan proyek (opsional).
 6. Form tambah pendidikan (EducationFormPage) untuk memasukkan nama institusi, jenjang pendidikan, deskripsi, tanggal mulai, dan tanggal selesai (opsional).
-7. Validasi formulir memastikan input wajib telah diisi dan memenuhi ketentuan sebelum menampilkan dialog konfirmasi.
+7. Formulir memvalidasi input sebelum mengirim data ke backend dan menampilkan konfirmasi setelah berhasil.
 8. Date picker memungkinkan pengguna memilih tanggal mulai dan tanggal selesai pendidikan melalui kalender.
-9. Drawer navigasi (LeftDrawer) menyediakan navigasi menuju halaman Home, Add Project, dan Add Education.
-10. Dialog konfirmasi menampilkan ringkasan data yang telah diisi setelah formulir berhasil divalidasi.
+9. Drawer navigasi (LeftDrawer) menyediakan navigasi Home, daftar proyek dan pendidikan, serta formulir tambah data.
+10. Login token, route guard, dan penanganan sesi kedaluwarsa.
 
 ## Teknologi
 
 - Flutter dan bahasa Dart
+- Django REST Framework API
+- `http`, `provider`, dan `json_serializable`
 - Material 3
 
 ## Struktur Aplikasi
@@ -49,6 +52,8 @@ Saat ini aplikasi masih bersifat lokal dan belum terhubung dengan backend Django
 | Tugas 7 | Identitas pribadi pada `InfoCard`, atribut `color` pada `ItemHomepage` sehingga setiap kartu memiliki warna latar unik, serta dokumentasi proyek |
 | Tutorial 09 | Implementasi navigasi menggunakan Navigator, Drawer melalui LeftDrawer, formulir tambah proyek, validasi input menggunakan Form dan GlobalKey<FormState>, serta dialog konfirmasi setelah data berhasil divalidasi |
 | Tugas 8 | Implementasi navigasi menggunakan Navigator, Drawer melalui LeftDrawer, formulir tambah pendidikan, validasi input menggunakan Form dan GlobalKey<FormState>, date picker untuk tanggal pendidikan, serta dialog konfirmasi setelah data berhasil divalidasi |
+| Tutorial 10 | Integrasi API Django REST Framework, autentikasi token, route guard, serta CI/CD untuk APK release |
+| Assignment 9 | Integrasi daftar dan detail Education dengan GET publik, POST terautentikasi, code generation JSON, serta workflow GitHub Actions |
 
 ## Pertanyaan Reflektif
 
@@ -71,16 +76,25 @@ Hot reload tidak selalu dapat menerapkan semua perubahan kode sehingga perlu men
 1. Navigator.push() digunakan untuk membuka halaman baru di atas halaman saat ini, di mana halaman sebelumnya tetap tersimpan di stack sehingga pengguna dapat kembali menggunakan tombol Back. Sedangkan Navigator.pushReplacement() digunakan untuk membuka halaman baru sekaligus menggantikan halaman yang sedang aktif, sehingga halaman sebelumnya tidak lagi menjadi halaman yang dapat kembali melalui Back. Terakhir, Navigator.pop digunakan untuk menutup halaman yang sedang aktif dan kembali ke halaman sebelumnya di dalam navigation stack.
 Untuk membuka formulir dari kartu aksi, metode ynag digunakan adalah Navigator.push() karena formulir dibuka sebagai halaman baru tanpa menghilangkan halaman utama. Setelah formulir selesai digunakan, pengguna masih dapat kembali ke halaman sebelumnya.
 Opsi Home pada Drawer dapat menggunakan Navigator.pushReplacement agar pengguna dapat kembali ke halaman utama dengan mengganti halaman yang sedang dibuka. Dengan demikian, pengguna tidak perlu melewati halaman sebelumnya satu per satu ketika ingin kembali ke Home.
-2. - Scaffold mengatur struktur utama halaman, seperti bagian header, konten, dan navigasi
+2. 
+- Scaffold mengatur struktur utama halaman, seperti bagian header, konten, dan navigasi
 - AppBar berfungsi sebagai header halaman yang menampilkan judul serta menyediakan akses ke navigasi atau aksi tertentu
 - Drawer menyediakan menu navigasi tambahan yang dapat dibuka dari sisi layar, sehingga pengguna dapat berpindah halaman dengan lebih mudah
 Contoh penerapannya adalah pada penggunaan warna utama dari ThemeData melalui Theme.of(context).colorScheme.primary. Warna tersebut dapat digunakan pada AppBar di halaman utama maupun formulir, sehingga keduanya memiliki warna header yang seragam dan tetap mengikuti tema portofolio tanpa perlu menentukan warna secara berulang.
 3. Tata letak formulir dipilih agar setiap input dapat ditampilkan secara terstruktur, mudah dibaca, dan mudah digunakan oleh pengguna. 
 Widget Column berperan menyusun field formulir secara vertikal, sedangkan Padding dan SizedBox berperan mengatur jarak antarfield maupun jarak antara komponen dengan tepi layar agar tampilan tidak terlalu rapat. Sementara itu, Widget SingleChildScrollView berperan agar seluruh isi formulir tetap dapat diakses dengan menggulir layar, sehingga mencegah field atau tombol yang berada di bagian bawah terpotong ketika konten melebihi layar.
-4. - GlobalKey<FormState> mengidentifikasi dan mengakses state dari widget Form, sehingga form dapat dikontrol dan diperiksa dari bagian kode lain, salah satunya ketika tombol Simpan ditekan.
+4. 
+- GlobalKey<FormState> mengidentifikasi dan mengakses state dari widget Form, sehingga form dapat dikontrol dan diperiksa dari bagian kode lain, salah satunya ketika tombol Simpan ditekan.
 - validator memeriksa apakah input pengguna memenuhi ketentuan tertentu, jika tidak valid akan mengembalikan pesan kesalahan yang ditampilkan ke pengguna
 - validate() menjalankan validator ke field-field yang berada dalam Form dan mengembalikan true atau false tergantung inputnya valid atau tidak
 Contoh nilai yang ditolak adalah field nama proyek yang dibiarkan (field tersebut wajib untuk diisi). Pemilihan jenis input atau papan ketik belum cukup untuk menjamin validitas data karena pengaturan tersebut hanya membantu menentukan jenis karakter atau papan ketik yang ditampilkan kepada pengguna dan bukan memeriksa seluruh aturan input. Jadi, pengguna masih dapat memasukkan data yang tidak sesuai dengan ketentuan.
+
+### Assignment 9
+
+1. Pada model Education, nama field di Dart ditulis menggunakan camelCase, misalnya `startedAt`, sedangkan field yang diterima backend Django menggunakan snake_case, yaitu `started_at`. Karena itu, `@JsonSerializable(fieldRename: FieldRename.snake)` membantu mengubah nama field tersebut secara otomatis saat data dibaca atau dikirim. `id` juga tidak ikut dikirim saat membuat data baru karena nilainya dibuat oleh server. Dengan begitu, aplikasi tidak mengirim ID yang tidak seharusnya ditentukan dari formulir.
+2. Future untuk mengambil data disimpan di dalam `initState()` supaya permintaan GET tidak dibuat ulang setiap kali halaman dibangun ulang. Kalau Future dibuat langsung di dalam `build()`, perubahan tampilan dapat membuat aplikasi mengirim permintaan yang sama lagi. `ApiException` digunakan agar aplikasi bisa mengetahui status respons dari server, misalnya 401 saat token tidak lagi berlaku. Kalau error hanya dikembalikan sebagai `null`, aplikasi akan sulit membedakan data kosong dengan permintaan yang gagal.
+3. `SessionAuthentication` menyimpan sesi pengguna melalui cookie dan biasanya digunakan ketika pengguna mengakses halaman Django lewat browser. Aplikasi mobile menggunakan `TokenAuthentication` karena token bisa dikirim bersama setiap permintaan API melalui header `Authorization`. `SessionAuthentication` tetap digunakan di backend supaya halaman web dan Django Admin tetap dapat memakai sistem login berbasis sesi.
+4. Job `build` menggunakan `very_good_workflows` untuk menjalankan code generation, memeriksa format dan hasil analisis, serta menjalankan pengujian dan coverage. Job `build_apk` baru berjalan setelah job `build` berhasil, lalu membuat APK release dan mengunggahnya sebagai artifact `app-release-apk`. Berkas `*.g.dart` tidak disimpan di Git karena berkas tersebut dibuat otomatis dari model. CI menjalankan `build_runner` untuk membuatnya lagi sebelum aplikasi dianalisis dan dibangun.
 
 ## Deklarasi Penggunaan AI
 
@@ -111,4 +125,18 @@ Contoh nilai yang ditolak adalah field nama proyek yang dibiarkan (field tersebu
 **Strategi prompting:**
 - Mengunggah PDF tutorial dan tugas sebagai konteks, lalu meminta ringkasan atau daftar langkah.
 - Memberikan kode utuh dan menanyakan bagian mana yang belum memenuhi checklist.
+- Memberikan potongan kode yang error untuk membantu mengidentifikasi kesalahan dan perbaikan.
+
+### Tugas 9
+
+**Alat:** Claude
+
+**Bagian yang dibantu AI:**
+1. Menguraikan checklist Tugas 9 dan meninjau struktur integrasi DRF, model JSON, layar Education, autentikasi, dan workflow CI/CD.
+2. Memberi saran implementasi Education model, API client, layar daftar/detail, dan pengiriman form dengan token.
+3. Membantu memperbarui dokumentasi.
+
+**Strategi prompting dan verifikasi:**
+- Memberikan spesifikasi tugas serta file Tutorial 10 yang relevan sebagai konteks, lalu meminta pemeriksaan terhadap kode proyek yang sudah ada.
+- Meminta contoh perubahan yang mengikuti pola Project yang sudah digunakan di aplikasi.
 - Memberikan potongan kode yang error untuk membantu mengidentifikasi kesalahan dan perbaikan.
