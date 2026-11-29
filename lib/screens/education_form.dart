@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/models/education.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:provider/provider.dart';
 
 class EducationFormPage extends StatefulWidget {
   const EducationFormPage({super.key});
@@ -28,6 +33,88 @@ class _EducationFormPageState extends State<EducationFormPage> {
   }
 
   String _formatDate(DateTime date) => date.toIso8601String().substring(0, 10);
+
+  bool _isSubmitting = false;
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final allowed = await ensureLoggedIn(context);
+      if (!mounted || !allowed) return;
+
+      final token = context.read<AuthState>().token;
+      if (token == null) return;
+
+      final education = Education(
+        institution: _institution.trim(),
+        degree: _degree.trim(),
+        description: _description.trim(),
+        startedAt: _formatDate(_startedAt!),
+        endedAt: _endedAt == null ? null : _formatDate(_endedAt!),
+      );
+
+      await context.read<ApiClient>().createEducation(education, token: token);
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Berhasil!'),
+          content: const Text('Pendidikan berhasil ditambahkan.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted) return;
+      Navigator.pop(context);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+
+      if (error.statusCode == 401) {
+        await context.read<AuthState>().logout();
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        await ensureLoggedIn(context);
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal menambahkan pendidikan. Status: ${error.statusCode}',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $error')));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
 
   Future<void> _pickDate({required bool isStart}) async {
     final picked = await showDatePicker(
@@ -199,59 +286,13 @@ class _EducationFormPageState extends State<EducationFormPage> {
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(Colors.indigo),
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text(
-                                'Pendidikan berhasil ditambahkan!',
-                              ),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Nama Institusi: $_institution'),
-                                    Text('Jenjang Pendidikan: $_degree'),
-                                    Text('Deskripsi: $_description'),
-                                    Text(
-                                      'Tanggal Mulai: ${_formatDate(_startedAt!)}',
-                                    ),
-                                    Text(
-                                      'Tanggal Selesai: ${_endedAt == null ? "-" : _formatDate(_endedAt!)}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-
-                                    setState(() {
-                                      _institution = "";
-                                      _degree = "";
-                                      _description = "";
-                                      _startedAt = null;
-                                      _endedAt = null;
-                                      _startedAtController.clear();
-                                      _endedAtController.clear();
-                                    });
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(color: Colors.white),
-                    ),
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: _isSubmitting
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text(
+                            'Save',
+                            style: TextStyle(color: Colors.white),
+                          ),
                   ),
                 ),
               ),

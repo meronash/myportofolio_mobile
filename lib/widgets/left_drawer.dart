@@ -3,6 +3,8 @@ import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
@@ -76,6 +78,30 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: const Text('View Projects'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProjectListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.school_outlined),
+            title: const Text('View Education'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const EducationListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.add),
             title: const Text('Add Project'),
             // Navigasi ke halaman tambah proyek
@@ -96,8 +122,12 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.school_outlined),
             title: const Text('Add Education'),
             // Navigasi ke halaman tambah pendidikan
-            onTap: () {
-              Navigator.pushReplacement(
+            onTap: () async {
+              final allowed = await ensureLoggedIn(context);
+
+              if (!context.mounted || !allowed) return;
+
+              Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => const EducationFormPage(),
