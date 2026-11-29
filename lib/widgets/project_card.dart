@@ -52,7 +52,7 @@ class ItemCard extends StatelessWidget {
             );
           } else if (item.name == "Tambah Pendidikan") {
             final allowed = await ensureLoggedIn(context);
-            
+
             if (!context.mounted || !allowed) return;
 
             Navigator.push(

@@ -70,7 +70,7 @@ class ApiClient {
         .toList();
   }
 
-    Future<Education> createEducation(
+  Future<Education> createEducation(
     Education education, {
     required String token,
   }) async {

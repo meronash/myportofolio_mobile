@@ -114,9 +114,8 @@ class _EducationListScreenState extends State<EducationListScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => EducationDetailScreen(
-                            education: education,
-                          ),
+                          builder: (context) =>
+                              EducationDetailScreen(education: education),
                         ),
                       );
                     },

@@ -58,10 +58,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
         endedAt: _endedAt == null ? null : _formatDate(_endedAt!),
       );
 
-      await context.read<ApiClient>().createEducation(
-            education,
-            token: token,
-          );
+      await context.read<ApiClient>().createEducation(education, token: token);
 
       if (!mounted) return;
 
@@ -108,9 +105,8 @@ class _EducationFormPageState extends State<EducationFormPage> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Terjadi kesalahan: $error')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $error')));
     } finally {
       if (mounted) {
         setState(() {
