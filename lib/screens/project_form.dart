@@ -105,13 +105,21 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
       if (e.statusCode == 401) {
         await context.read<AuthState>().logout();
-
         if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        await ensureLoggedIn(context);
+        return;
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Gagal menambahkan proyek. Status: ${e.statusCode}"),
+          content: Text('Gagal menambahkan proyek. Status: ${e.statusCode}'),
         ),
       );
     } catch (e) {
